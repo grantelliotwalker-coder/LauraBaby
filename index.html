@@ -268,6 +268,34 @@
     .due-back b { display: block; font-size: .92rem; margin-top: .15rem; }
     .due-back span { display: block; color: var(--muted); font-size: .72rem; margin-top: .15rem; }
     @media (max-width: 380px) { .due-back { grid-template-columns: 1fr; } }
+    .star-window { padding: clamp(1.1rem, 3vw, 1.6rem); margin: 1.5rem 0; }
+    .star-window h3 { margin: 0 0 .3rem; }
+    .star-note { color: var(--muted); font-size: .9rem; margin: 0 0 1.6rem; }
+    .star-foot { margin-top: 1.5rem; text-align: center; }
+    .star-bar { position: relative; display: flex; height: 46px; }
+    .star-bar .seg-s { display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; }
+    .star-bar .seg-s:first-child { border-radius: 14px 0 0 14px; } .star-bar .seg-s:last-of-type { border-radius: 0 14px 14px 0; }
+    .star-bar .due-pin { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
+    .star-bar .due-pin span { position: absolute; top: -1.4rem; left: 50%; transform: translateX(-50%); font-size: .74rem; font-weight: 700; white-space: nowrap; }
+    .star-scale { position: relative; height: 1.2rem; margin-top: .6rem; font-size: .74rem; color: var(--muted); }
+    .star-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .star-scale span:first-child { transform: none; } .star-scale span:last-child { transform: translateX(-100%); }
+    .star-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+    .star-card { padding: 1.3rem; border-top: 6px solid var(--c); }
+    .star-card .glyph { font-size: 2.4rem; line-height: 1; }
+    .star-card h3 { margin: .4rem 0 .1rem; font-size: 1.5rem; }
+    .star-card .dates { color: var(--muted); font-size: .86rem; margin: 0 0 .7rem; }
+    .star-card .odds { display: inline-block; background: var(--bg); border-radius: 999px; padding: .3rem .7rem; font-weight: 700; font-size: .85rem; margin-bottom: .8rem; }
+    .star-card .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .2rem 0 .8rem; }
+    .star-card .tags span { background: var(--bg); border-radius: 999px; padding: .2rem .6rem; font-size: .78rem; }
+    .star-card p { margin: 0 0 .5rem; font-size: .93rem; }
+    .star-card dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; font-size: .84rem; margin: .6rem 0 0; }
+    .star-card dt { color: var(--muted); } .star-card dd { margin: 0; }
+    .star-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .star-extras .card { padding: 1.1rem; }
+    .star-extras .em { font-size: 1.8rem; }
+    .star-extras h4 { margin: .3rem 0 .2rem; }
+    .star-extras p { margin: 0; font-size: .9rem; color: var(--muted); }
     .due-msg:empty, .due-actions .btn[hidden] { display: none; }
     .due-empty { color: var(--muted); }
 
@@ -701,6 +729,7 @@
         <a href="#food" data-view-link>Food</a>
         <a href="#hospital" data-view-link>Hospital</a>
         <a href="#along" data-view-link>Along the way</a>
+        <a href="#stars" data-view-link>Star sign</a>
         <div class="dropdown">
           <button class="dd-toggle" id="learnToggle" aria-expanded="false" aria-controls="learnMenu">
             Learn
@@ -722,6 +751,7 @@
     <a class="nav-link" href="#food" data-view-link>Food</a>
     <a class="nav-link" href="#hospital" data-view-link>Hospital</a>
     <a class="nav-link" href="#along" data-view-link>Along the way</a>
+    <a class="nav-link" href="#stars" data-view-link>Star sign</a>
     <button class="nav-link" id="sideLearnToggle" aria-expanded="false" aria-controls="sideLearn">
       Learn
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -763,7 +793,7 @@
               <div class="due-actions">
                 <button type="submit" class="btn btn-primary" id="dueSave">Save date</button>
                 <button type="button" class="btn btn-ghost" id="dueShare" hidden>🔗 Send to Laura's phone</button>
-                <button type="button" class="btn btn-ghost" id="dueClear" hidden>Clear</button>
+                <button type="button" class="btn btn-ghost" id="dueClear" hidden>Reset</button>
               </div>
               <p class="due-msg" id="dueMsg" role="status"></p>
             </form>
@@ -1012,6 +1042,24 @@
       </div>
     </section>
 
+    <section class="view" id="view-stars" data-title="Star sign — Laura &amp; Bump">
+      <div class="wrap page-top">
+        <p class="eyebrow">Written in the stars</p>
+        <h1 class="page-title">Baby's <em>star sign.</em></h1>
+        <p class="lede" id="starLede"></p>
+        <div class="card star-window">
+          <h3>When could baby arrive?</h3>
+          <p class="star-note">Most babies come between 37 and 42 weeks. Here's that window, coloured by star sign.</p>
+          <div class="star-bar" id="starBar"></div>
+          <div class="star-scale" id="starScale"></div>
+        </div>
+        <div class="star-grid" id="starGrid"></div>
+        <h2 class="section-title">Other <em>birth signs</em></h2>
+        <div class="star-extras" id="starExtras"></div>
+        <p class="star-note star-foot">Just for fun! Star sign dates move by a day or so each year, and babies keep their own schedule.</p>
+      </div>
+    </section>
+
 
     <!-- =====================================================
          VIEW: LEARN (with sub-tabs)
@@ -1054,13 +1102,17 @@
        DUE_DATE: put Laura's due date here ("2027-07-14") so it shows on every phone.
                  Leave as "" to type it in on the page instead (saved on that device).
        ========================================================= */
-    const DUE_DATE = "";
+    const DUE_DATE = "2027-07-17"; // Laura is due Saturday 17 July 2027
 
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const store = {
       get(k) { try { return JSON.parse(localStorage.getItem("lb:" + k)); } catch (e) { return null; } },
       set(k, v) { try { localStorage.setItem("lb:" + k, JSON.stringify(v)); } catch (e) {} }
     };
+    // A date typed in on a phone overrides DUE_DATE, but old dates saved before DUE_DATE was set are ignored
+    const savedDue = () => (store.get("dueBase") || "") === DUE_DATE ? store.get("due") : null;
+    const getDue = () => savedDue() || DUE_DATE;
+    const setDue = d => { store.set("due", d); store.set("dueBase", DUE_DATE); };
 
     /* ---------- Timeline ----------
        Two-week blocks. To change one, edit its text below.
@@ -1203,7 +1255,7 @@
     const fmt = d => d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 
     function renderDue() {
-      const due = store.get("due") || DUE_DATE;
+      const due = getDue();
       tlEl.querySelectorAll(".tl-item").forEach(el => { el.classList.remove("now", "past"); el.querySelector(".now-badge")?.remove(); });
       if (!due) {
         dueOut.innerHTML = `<div class="due-week">Week <em>?</em></div><p class="due-sub due-empty">Add the due date, the first day of Laura's last period, or the conception date, and we'll show exactly where you're up to.</p>`;
@@ -1230,7 +1282,7 @@
           <div><b>${tri}${["", "st", "nd", "rd"][tri]}</b><small>trimester</small></div>
         </div>`;
       dueInput.value = iso(new Date(dueD - OFFSET[mode] * DAY)); syncBox();
-      dueShare.hidden = false; dueClear.hidden = !store.get("due");
+      dueShare.hidden = false; dueClear.hidden = !savedDue();
       const cur = Math.min(TIMELINE.length - 1, Math.floor(wk / 2));
       tlEl.querySelectorAll(".tl-item").forEach(el => {
         const i = +el.dataset.i;
@@ -1238,6 +1290,7 @@
         if (i === cur) { el.classList.add("now"); el.querySelector(".tl-weeks").insertAdjacentHTML("beforeend", `<span class="now-badge">We're here</span>`); }
       });
       jumpNow.hidden = false;
+      if (location.hash.startsWith("#stars")) renderStars();
       syncScrub(Math.min(42, Math.max(1, wk + 1)));
     }
     document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
@@ -1257,7 +1310,7 @@
       const d = parse(dueInput.value);
       if (isNaN(d)) { say("That date didn't work, try picking it again."); return; }
       const due = new Date(d.getTime() + OFFSET[mode] * DAY);
-      store.set("due", iso(due));
+      setDue(iso(due));
       renderDue();
       say(mode === "due" ? "Saved 💗" : `Saved 💗 That makes the due date ${fmt(due)}.`);
     }
@@ -1268,11 +1321,11 @@
 
     dueClear.addEventListener("click", () => {
       try { localStorage.removeItem("lb:due"); } catch (e) {}
-      dueInput.value = ""; renderDue(); say("Cleared.");
+      dueInput.value = ""; renderDue(); say(DUE_DATE ? "Back to the built-in due date." : "Cleared.");
     });
     // A link with ?due=YYYY-MM-DD sets the date on whatever phone opens it
     dueShare.addEventListener("click", async () => {
-      const due = store.get("due") || DUE_DATE; if (!due) return;
+      const due = getDue(); if (!due) return;
       const url = `${location.origin}${location.pathname}?due=${due}`;
       try {
         if (navigator.share) { await navigator.share({ title: "Laura & Bump", text: "Our baby countdown 💗", url }); return; }
@@ -1282,7 +1335,7 @@
     (() => {
       const q = new URLSearchParams(location.search).get("due");
       if (q && /^\d{4}-\d{2}-\d{2}$/.test(q) && !isNaN(parse(q))) {
-        store.set("due", q);
+        setDue(q);
         history.replaceState(null, "", location.pathname + location.hash);
       }
     })();
@@ -1291,6 +1344,72 @@
       document.querySelector(".chip[data-tri='all']").click();
       tlEl.querySelector(".tl-item.now")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+
+
+    /* ---------- Star sign ----------
+       Sign dates are the usual ones (they shift by a day some years). */
+    const SIGNS = [
+      { name: "Gemini", glyph: "♊", from: [5, 21], to: [6, 20], c: "#d6a15b", el: "Air", ruler: "Mercury", sym: "The twins",
+        tags: ["Curious", "Chatty", "Clever", "Playful"], blurb: "Quick, sociable and always asking why. Gemini babies are said to love new faces and constant entertainment." },
+      { name: "Cancer", glyph: "♋", from: [6, 21], to: [7, 22], c: "#8aa6c8", el: "Water", ruler: "The Moon", sym: "The crab",
+        tags: ["Caring", "Loyal", "Intuitive", "Homebody", "Cuddly"], blurb: "The sign of home and family. Cancer babies are said to be gentle, sensitive little souls who love cuddles, routine and being close to Mum. Soft on the inside, protective on the outside, just like a crab." },
+      { name: "Leo", glyph: "♌", from: [7, 23], to: [8, 22], c: "#e0895a", el: "Fire", ruler: "The Sun", sym: "The lion",
+        tags: ["Confident", "Warm", "Generous", "Dramatic", "Funny"], blurb: "Born to be the centre of attention. Leo babies are said to be bright, bold and big-hearted, with plenty to say and a big laugh. Expect a little performer." }
+    ];
+    const signOf = d => SIGNS.find(z => { const md = (d.getMonth() + 1) * 100 + d.getDate(); return md >= z.from[0] * 100 + z.from[1] && md <= z.to[0] * 100 + z.to[1]; });
+    // Rough chance of birth on each day: bell curve centred a day before the due date, about 10 days either way
+    const birthPdf = off => Math.exp(-0.5 * ((off + 1) / 10) ** 2);
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const BIRTH = {
+      5: { stone: "Emerald 💚", flower: "Lily of the valley" }, 6: { stone: "Pearl or moonstone 🤍", flower: "Rose 🌹" },
+      7: { stone: "Ruby ❤️", flower: "Larkspur and water lily 🪷" }, 8: { stone: "Peridot 💚", flower: "Gladiolus and poppy" }
+    };
+    function chineseYear(d) {
+      // Year of the Goat runs 6 Feb 2027 to 25 Jan 2028
+      if (d >= new Date(2027, 1, 6) && d < new Date(2028, 0, 26)) return { em: "🐐", name: "Fire Goat", text: "Gentle, creative and kind-hearted, with a warm fire-year spark. Goats are said to be calm, artistic and great at making friends." };
+      return null;
+    }
+    function renderStars() {
+      const due = dueDate(), lede = document.getElementById("starLede");
+      const grid = document.getElementById("starGrid"), bar = document.getElementById("starBar"), scale = document.getElementById("starScale"), extras = document.getElementById("starExtras");
+      if (!due) { lede.textContent = "Add the due date on the Timeline page to see baby's likely star sign."; grid.innerHTML = bar.innerHTML = scale.innerHTML = extras.innerHTML = ""; return; }
+      const start = -21, end = 14; // 37 weeks to 42 weeks
+      const days = []; let total = 0;
+      for (let o = start; o <= end; o++) { const d = new Date(due.getTime() + o * DAY); const w = birthPdf(o); total += w; days.push({ d, o, w, z: signOf(d) }); }
+      const odds = {}; days.forEach(x => { if (x.z) odds[x.z.name] = (odds[x.z.name] || 0) + x.w / total; });
+      const dueSign = signOf(due);
+      const short = d => d.toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+      lede.innerHTML = `Due ${fmt(due)}, which makes baby a <b>${dueSign.glyph} ${dueSign.name}</b> if they arrive on time.` +
+        (Object.keys(odds).length > 1 ? ` But only about 1 in 20 babies come on their due date, so here's how the stars could fall.` : "");
+      const runs = []; days.forEach(x => { const r = runs[runs.length - 1]; if (r && r.z === x.z) r.n++; else runs.push({ z: x.z, n: 1, d: x.d }); });
+      const n = days.length;
+      bar.innerHTML = runs.map(r => `<div class="seg-s" style="flex:${r.n};background:${r.z.c}" title="${r.z.name}">${r.n / n > 0.12 ? r.z.glyph + " " + r.z.name : r.z.glyph}</div>`).join("") +
+        `<div class="due-pin" style="left:${(-start + 0.5) / n * 100}%"><span>Due ${short(due)}</span></div>`;
+      const marks = [[0, short(days[0].d) + " · 37 wks"]];
+      marks.push([n, short(days[n - 1].d) + " · 42 wks"]);
+      scale.innerHTML = marks.map(([a, t]) => `<span style="left:${a / n * 100}%">${t}</span>`).join("");
+      const order = SIGNS.filter(z => odds[z.name]).sort((a, b) => odds[b.name] - odds[a.name]);
+      const pct = p => p >= 0.995 ? "Almost certain" : p < 0.01 ? "Less than 1%" : `About ${Math.round(p * 100)}%`;
+      grid.innerHTML = order.map(z => {
+        const ds = days.filter(x => x.z === z);
+        return `<article class="card star-card" style="--c:${z.c}">
+          <div class="glyph">${z.glyph}</div>
+          <h3>${z.name}${z === dueSign ? " 💗" : ""}</h3>
+          <p class="dates">If born ${short(ds[0].d)} to ${short(ds[ds.length - 1].d)}</p>
+          <span class="odds">${pct(odds[z.name])} chance</span>
+          <div class="tags">${z.tags.map(t => `<span>${t}</span>`).join("")}</div>
+          <p>${z.blurb}</p>
+          <dl><dt>Element</dt><dd>${z.el}</dd><dt>Ruled by</dt><dd>${z.ruler}</dd><dt>Symbol</dt><dd>${z.sym}</dd></dl>
+        </article>`;
+      }).join("");
+      const m = due.getMonth() + 1, b = BIRTH[m] || {}, cy = chineseYear(due);
+      extras.innerHTML = [
+        cy && `<div class="card"><div class="em">${cy.em}</div><h4>Chinese zodiac: ${cy.name}</h4><p>${cy.text}</p></div>`,
+        b.stone && `<div class="card"><div class="em">💎</div><h4>${MONTHS[m - 1]} birthstone</h4><p>${b.stone}${m === 7 ? ". Ruby is said to stand for love, passion and courage." : ""}</p></div>`,
+        b.flower && `<div class="card"><div class="em">🌸</div><h4>${MONTHS[m - 1]} birth flower</h4><p>${b.flower}</p></div>`,
+        `<div class="card"><div class="em">🗓️</div><h4>Day of the week</h4><p>Due on a ${due.toLocaleDateString("en-AU", { weekday: "long" })}.${due.getDay() === 6 ? " The old rhyme says “Saturday's child works hard for a living.”" : ""}</p></div>`
+      ].filter(Boolean).join("");
+    }
 
     /* ---------- The science ----------
        One entry per 2-week block, in the same order as TIMELINE.
@@ -1782,7 +1901,7 @@
     /* ---------- Look-ahead slider ---------- */
     const scRange = document.getElementById("scRange"), scOut = document.getElementById("scOut"), scToday = document.getElementById("scToday"), scMark = document.getElementById("scMark");
     let todayWeek = null;
-    function dueDate() { const d = store.get("due") || DUE_DATE; return d ? parse(d) : null; }
+    function dueDate() { const d = getDue(); return d ? parse(d) : null; }
     function renderScrub() {
       const w = +scRange.value, bi = Math.min(TIMELINE.length - 1, Math.floor((w - 1) / 2)), b = TIMELINE[bi], s = SCI[bi];
       scRange.style.setProperty("--p", ((w - 1) / 41 * 100) + "%");
@@ -2313,7 +2432,7 @@
        VIEW SWITCHING (reads the #hash in the URL)
        #timeline, #food, #hospital, #learn, #learn/books …
        ========================================================= */
-    const VIEWS = ["timeline", "food", "hospital", "along", "learn"];
+    const VIEWS = ["timeline", "food", "hospital", "along", "stars", "learn"];
     const hamburger = document.getElementById("hamburger"), sideNav = document.getElementById("sideNav");
     const learnToggle = document.getElementById("learnToggle"), learnMenu = document.getElementById("learnMenu");
     const sideLearnToggle = document.getElementById("sideLearnToggle"), sideLearn = document.getElementById("sideLearn");
@@ -2332,6 +2451,7 @@
       learnToggle.classList.toggle("current", name === "learn");
       sideLearnToggle.classList.toggle("current", name === "learn");
       if (name === "learn") renderLearn(sub);
+      if (name === "stars") renderStars();
       document.title = document.getElementById("view-" + name).dataset.title.replace("&amp;", "&");
       closeMenu(); closeDropdown();
       window.scrollTo(0, 0);

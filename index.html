@@ -248,8 +248,27 @@
     .due-form input[type="date"] {
       font: inherit; font-size: 16px; /* 16px stops iPhone zooming in */
       border: 1px solid var(--line); border-radius: 12px; padding: .55rem .75rem; background: var(--bg-2); color: var(--ink);
-      min-height: 44px; flex: 1 1 160px; -webkit-appearance: none; appearance: none;
+      min-height: 48px; width: 100%; min-width: 0; display: block; -webkit-appearance: none; appearance: none; text-align: left;
     }
+    .due-form input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+    .due-field { flex: 1 1 200px; display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+    .due-field-label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+    .due-box { position: relative; display: block; }
+    /* iPhone shows an empty date box as blank, so show a hint until a date is picked */
+    .due-box .due-hint { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); font-size: 16px; }
+    .due-box.has-value .due-hint { display: none; }
+    .due-box:not(.has-value) input[type="date"] { color: transparent; }
+    .due-box:not(.has-value) input[type="date"]:focus { color: var(--ink); }
+    .due-actions { display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; }
+    .due-actions .btn { min-height: 44px; }
+    .due-msg { font-size: .82rem; color: var(--muted); margin: 0; width: 100%; }
+    .due-back { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0 0 1rem; }
+    .due-back div { background: var(--bg); border-radius: 14px; padding: .6rem .75rem; }
+    .due-back small { display: block; color: var(--muted); font-size: .76rem; }
+    .due-back b { display: block; font-size: .92rem; margin-top: .15rem; }
+    .due-back span { display: block; color: var(--muted); font-size: .72rem; margin-top: .15rem; }
+    @media (max-width: 380px) { .due-back { grid-template-columns: 1fr; } }
+    .due-msg:empty, .due-actions .btn[hidden] { display: none; }
     .due-empty { color: var(--muted); }
 
     .tl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
@@ -734,7 +753,19 @@
                 <button type="button" data-mode="lmp" aria-pressed="false">Last period</button>
                 <button type="button" data-mode="conc" aria-pressed="false">Conception</button>
               </div>
-              <input type="date" id="dueInput" aria-label="Date" />
+              <label class="due-field" for="dueInput">
+                <span class="due-field-label" id="dueFieldLabel">Laura's due date</span>
+                <span class="due-box" id="dueBox">
+                  <input type="date" id="dueInput" min="2024-01-01" max="2030-12-31" />
+                  <span class="due-hint">📅 Tap to pick a date</span>
+                </span>
+              </label>
+              <div class="due-actions">
+                <button type="submit" class="btn btn-primary" id="dueSave">Save date</button>
+                <button type="button" class="btn btn-ghost" id="dueShare" hidden>🔗 Send to Laura's phone</button>
+                <button type="button" class="btn btn-ghost" id="dueClear" hidden>Clear</button>
+              </div>
+              <p class="due-msg" id="dueMsg" role="status"></p>
             </form>
           </div>
         </div>
@@ -1176,7 +1207,7 @@
       tlEl.querySelectorAll(".tl-item").forEach(el => { el.classList.remove("now", "past"); el.querySelector(".now-badge")?.remove(); });
       if (!due) {
         dueOut.innerHTML = `<div class="due-week">Week <em>?</em></div><p class="due-sub due-empty">Add the due date, the first day of Laura's last period, or the conception date, and we'll show exactly where you're up to.</p>`;
-        jumpNow.hidden = true; syncScrub(null); return;
+        jumpNow.hidden = true; dueShare.hidden = dueClear.hidden = true; syncBox(); syncScrub(null); return;
       }
       const dueD = parse(due), today = new Date(); today.setHours(0, 0, 0, 0);
       const days = Math.max(0, 280 - Math.round((dueD - today) / DAY));
@@ -1186,6 +1217,10 @@
       dueOut.innerHTML = `
         <div class="due-week">${wk} weeks <em>+ ${dy} day${dy === 1 ? "" : "s"}</em></div>
         <p class="due-sub">Due ${fmt(dueD)}</p>
+        <div class="due-back">
+          <div><small>🩸 Last period started (est.)</small><b>${fmt(new Date(dueD - 280 * DAY))}</b></div>
+          <div><small>💞 Conception (est.)</small><b>${fmt(new Date(dueD - 266 * DAY))}</b><span>usually within a few days of this</span></div>
+        </div>
         <p class="fetal-age">${days >= 14 ? `🔬 Baby's actual age since conception: <b>${Math.floor((days - 14) / 7)} weeks + ${(days - 14) % 7} days</b>` : `🔬 Conception usually happens around 2 weeks after the last period`}</p>
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><span style="width:${pct}%"></span></div>
         <div class="progress-marks"><span style="left:0">Wk 0</span><span style="left:32.5%">13</span><span style="left:67.5%">27</span><span style="left:100%">40</span></div>
@@ -1194,7 +1229,8 @@
           <div><b>${Math.round(pct)}%</b><small>of the way</small></div>
           <div><b>${tri}${["", "st", "nd", "rd"][tri]}</b><small>trimester</small></div>
         </div>`;
-      dueInput.value = iso(new Date(dueD - OFFSET[mode] * DAY));
+      dueInput.value = iso(new Date(dueD - OFFSET[mode] * DAY)); syncBox();
+      dueShare.hidden = false; dueClear.hidden = !store.get("due");
       const cur = Math.min(TIMELINE.length - 1, Math.floor(wk / 2));
       tlEl.querySelectorAll(".tl-item").forEach(el => {
         const i = +el.dataset.i;
@@ -1207,15 +1243,49 @@
     document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
       mode = b.dataset.mode;
       document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      renderDue();
+      document.getElementById("dueFieldLabel").textContent = LABELS[mode];
+      say(""); renderDue();
     }));
-    dueInput.addEventListener("change", () => {
-      if (!dueInput.value) return;
+    const dueBox = document.getElementById("dueBox"), dueMsg = document.getElementById("dueMsg");
+    const dueShare = document.getElementById("dueShare"), dueClear = document.getElementById("dueClear");
+    const LABELS = { due: "Laura's due date", lmp: "First day of Laura's last period", conc: "Conception date" };
+    const syncBox = () => dueBox.classList.toggle("has-value", !!dueInput.value);
+    const say = t => { dueMsg.textContent = t; };
+
+    function saveDue() {
+      if (!dueInput.value) { say("Pick a date first 📅"); return; }
       const d = parse(dueInput.value);
-      store.set("due", iso(new Date(d.getTime() + OFFSET[mode] * DAY)));
+      if (isNaN(d)) { say("That date didn't work, try picking it again."); return; }
+      const due = new Date(d.getTime() + OFFSET[mode] * DAY);
+      store.set("due", iso(due));
       renderDue();
+      say(mode === "due" ? "Saved 💗" : `Saved 💗 That makes the due date ${fmt(due)}.`);
+    }
+    // Save as soon as a date is picked (iPhone fires "input", others "change"), or with the button
+    dueInput.addEventListener("input", syncBox);
+    dueInput.addEventListener("change", () => { syncBox(); if (dueInput.value) saveDue(); });
+    document.getElementById("dueForm").addEventListener("submit", e => { e.preventDefault(); saveDue(); });
+
+    dueClear.addEventListener("click", () => {
+      try { localStorage.removeItem("lb:due"); } catch (e) {}
+      dueInput.value = ""; renderDue(); say("Cleared.");
     });
-    document.getElementById("dueForm").addEventListener("submit", e => e.preventDefault());
+    // A link with ?due=YYYY-MM-DD sets the date on whatever phone opens it
+    dueShare.addEventListener("click", async () => {
+      const due = store.get("due") || DUE_DATE; if (!due) return;
+      const url = `${location.origin}${location.pathname}?due=${due}`;
+      try {
+        if (navigator.share) { await navigator.share({ title: "Laura & Bump", text: "Our baby countdown 💗", url }); return; }
+        await navigator.clipboard.writeText(url); say("Link copied. Open it on Laura's phone and the date's set there too.");
+      } catch (e) { if (e && e.name !== "AbortError") say("Copy this link: " + url); }
+    });
+    (() => {
+      const q = new URLSearchParams(location.search).get("due");
+      if (q && /^\d{4}-\d{2}-\d{2}$/.test(q) && !isNaN(parse(q))) {
+        store.set("due", q);
+        history.replaceState(null, "", location.pathname + location.hash);
+      }
+    })();
     jumpNow.addEventListener("click", e => {
       e.preventDefault();
       document.querySelector(".chip[data-tri='all']").click();
